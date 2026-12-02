@@ -1,0 +1,33 @@
+/**
+ * DEM extraction and terrain analysis in Google Earth Engine
+ * Run in the GEE Code Editor: https://code.earthengine.google.com/
+ */
+
+// 1. Area of interest: [west, south, east, north]. Replace with your own.
+var aoi = ee.Geometry.Rectangle([74.0, 35.5, 74.6, 36.0]);
+
+// 2. Load the SRTM 30 m DEM and clip it
+var dem = ee.Image('USGS/SRTMGL1_003').clip(aoi);
+
+// 3. Terrain products
+var slope = ee.Terrain.slope(dem);
+var aspect = ee.Terrain.aspect(dem);
+var hillshade = ee.Terrain.hillshade(dem);
+
+// 4. Visualization
+Map.centerObject(aoi, 10);
+Map.addLayer(dem, {min: 1000, max: 5000, palette: ['green', 'yellow', 'brown', 'white']}, 'DEM');
+Map.addLayer(hillshade, {min: 0, max: 255}, 'Hillshade');
+Map.addLayer(slope, {min: 0, max: 60}, 'Slope');
+Map.addLayer(aspect, {min: 0, max: 360}, 'Aspect', false);
+
+// 5. Export DEM to Google Drive (start it from the Tasks tab)
+Export.image.toDrive({
+  image: dem,
+  description: 'DEM_export',
+  folder: 'GEE_exports',
+  region: aoi,
+  scale: 30,
+  crs: 'EPSG:4326',
+  maxPixels: 1e13
+});
